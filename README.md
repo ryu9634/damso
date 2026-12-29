@@ -117,12 +117,12 @@ flowchart LR
 | 여러 제약을 동시에 만족 | 분기 대신 **가중치 하나로 표현**: 이전 자리 회피 `-1e15`, 우선순위 `1000^tier`, 동점은 미세 노이즈 |
 | 성비가 안 맞으면 뒤에 등록한 사람이 늘 빠지는 버그 | "짝 없음" **가상 열을 채워 정사각 행렬**로 만들어 해결 |
 
-### 2. 검색이 되는 개인정보 암호화
+### 2. 개인정보 암호화 저장
 > 📄 [`DataCrypto`](backend/src/main/java/com/damso/match/global/security/DataCrypto.java) · [`EncryptedStringConverter`](backend/src/main/java/com/damso/match/global/security/EncryptedStringConverter.java)
 
-- 실명·전화번호를 **AES-256-GCM**으로 컬럼 단위 암호화했습니다. JPA `AttributeConverter`로 붙여서 서비스 코드는 평문만 다룹니다.
-- 무작위 IV를 쓰면 `findByPhone()`이 동작하지 않습니다. 그래서 **IV를 평문의 HMAC으로 만드는 결정적 암호화**를 택했습니다.
-- 대가로 "같은 값끼리 같다"는 정보는 드러납니다. 중복 가입을 막으려면 등호 조회가 필요해서 이 트레이드오프를 알고 선택했습니다.
+- 실명·전화번호를 **AES-256-GCM**으로 컬럼 단위 암호화해, DB가 유출돼도 값을 읽을 수 없게 했습니다. JPA `AttributeConverter`로 붙여서 서비스 코드는 평문만 다룹니다.
+- 암호화하면 "이미 가입한 전화번호인지" 같은 일치 여부 확인이 어려워집니다. 그래서 **같은 값은 항상 같은 암호문이 되는 방식(결정적 암호화)**을 택해, 원문을 복호화하지 않고 암호문끼리 비교해 중복 가입을 막습니다.
+- 이 방식은 두 값이 같은지 여부가 암호문에서도 드러나는 대신 중복 확인이 가능해집니다. 이 트레이드오프를 알고 선택했습니다.
 
 ### 3. 패키지 경계 = 인증 경계
 > 📄 [`AdminAuthInterceptor`](backend/src/main/java/com/damso/match/global/security/AdminAuthInterceptor.java) · [`AuthService`](backend/src/main/java/com/damso/match/domain/member/service/AuthService.java)
@@ -136,15 +136,6 @@ flowchart LR
 - **통합 테스트:** Testcontainers로 PostgreSQL을 띄우고 앱 전체를 HTTP로 호출합니다. 인증·인가, 개인정보 암호문 저장, 이벤트·셀렉팅 흐름을 검증합니다.
 - **알고리즘 테스트:** 구현을 따라 하지 않는 **독립 브루트포스 오라클**과 결과를 비교해 "최적인가"라는 성질만 확인합니다.
 - **스키마와 CI:** Flyway가 스키마를 만들고 Hibernate는 `validate`만 합니다. GitHub Actions가 PR마다 테스트와 빌드를 돌립니다.
-
-<br>
-
-## 🚨 트러블슈팅 — 로컬에선 통과, PostgreSQL에서만 500
-
-- **증상:** 앱에서 등록하면 500, 관리자 화면에서 등록하면 정상이었습니다. 로컬에서는 재현되지 않았습니다.
-- **원인:** 클래스에는 `@Transactional(readOnly = true)`가 걸려 있는데, 쓰기 메서드 하나에 `@Transactional`이 빠져 있었습니다. PostgreSQL은 읽기 전용 트랜잭션의 INSERT를 거부(SQLState 25006)했지만, 로컬 H2는 이를 강제하지 않아 테스트가 통과했습니다.
-- **해결:** 쓰기 트랜잭션을 붙이고, 같은 패턴(클래스는 readOnly, 메서드는 쓰기)을 전수 점검했습니다.
-- **교훈:** **운영보다 관대한 DB로 하는 테스트는 위험합니다.** 이후 H2를 제거하고 개발·테스트를 PostgreSQL로 통일했습니다.
 
 <br>
 
@@ -187,5 +178,5 @@ cd backend && mvn test    # 테스트 (Testcontainers가 PostgreSQL을 자동으
 
 ## 📚 더 보기
 
-- [docs/PORTFOLIO.md](docs/PORTFOLIO.md): 설계 판단과 트러블슈팅 상세
+- [docs/PORTFOLIO.md](docs/PORTFOLIO.md): 설계 판단 상세
 - [docs/DEVLOG.md](docs/DEVLOG.md): 시간순 개발 기록
