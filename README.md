@@ -15,7 +15,8 @@ Java 21 · Spring Boot 3.3 · JPA · PostgreSQL · Flyway · React · TypeScript
 ## 📌 프로젝트 개요
 
 - **한 줄 소개:** 혼술바 소개팅 이벤트를 관리자 PC와 손님 휴대폰으로 진행하는 웹 서비스
-- **기간 / 인원:** 2026.06 ~ (약 3개월) / 1인 개인 프로젝트
+- **기간 / 인원:** 2026.05 ~ 2026.10 / 1인 개발
+- **실사용:** 실제 매장의 소개팅 행사에 적용 ([참가자 후기](#-실제-운영--참가자-후기))
 - **담당:** 기획, 백엔드, 프론트엔드, DB 설계, 테스트 전부
 - **규모:** 엔티티 30 · REST API 152 · 테스트 37 (단위 20 + 통합 17)
 
@@ -52,6 +53,31 @@ Java 21 · Spring Boot 3.3 · JPA · PostgreSQL · Flyway · React · TypeScript
 </table>
 
 <sub>※ 화면 속 이름·연락처는 모두 더미 데이터입니다.</sub>
+
+<br>
+
+## 📣 실제 운영 · 참가자 후기
+
+개발한 서비스를 **실제 매장의 소개팅 행사에 적용**했습니다. 참가자가 자기 휴대폰으로 MBTI와 가치관 설문을 입력하고, 자리 배치를 확인하고, 마지막에 마음에 든 상대에게 메시지를 보냈습니다. 아래는 행사에 참여한 분이 인스타그램 릴스에 올린 후기 화면입니다.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><b>행사가 열린 매장</b></td>
+    <td align="center" width="25%"><b>성별 · MBTI 입력</b></td>
+    <td align="center" width="25%"><b>가치관 설문 16문항</b></td>
+    <td align="center" width="25%"><b>상대에게 메시지 전달</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/review-1.jpg" alt="행사가 열린 매장"></td>
+    <td><img src="docs/images/review-2.jpg" alt="성별과 MBTI 입력 화면"></td>
+    <td><img src="docs/images/review-3.jpg" alt="가치관 설문 화면"></td>
+    <td><img src="docs/images/review-4.jpg" alt="메시지 전달 화면"></td>
+  </tr>
+</table>
+
+> "MBTI랑 연애가치관으로 매칭해주고 대화주제도 계속 던져주시다 보니" — 참가자 후기 자막 중
+
+<sub>출처: Instagram 릴스 <a href="https://www.instagram.com/reel/DZjyddbyzLT">@queen_soju</a> (릴스 화면 캡처)</sub>
 
 <br>
 
